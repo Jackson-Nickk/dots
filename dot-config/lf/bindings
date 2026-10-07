@@ -3,6 +3,8 @@ map x $$f
 map o open
 map a mkdir
 map ge bottom
+map gj bottom
+map gk top
 map gt cd ~/.tmp
 map gd cd ~/.config
 map gc cd ~/.cache

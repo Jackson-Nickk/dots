@@ -4,3 +4,10 @@ set shell sh
 set shellopts '-eu'
 set ifs "\n"
 set previewer ~/.config/lf/previewer
+set preload true
+set drawbox true
+set incfilter true
+set incsearch true
+set borderstyle roundbox
+set scrolloff 2
+set tabstop 4

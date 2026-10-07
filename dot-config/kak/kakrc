@@ -3,6 +3,7 @@ source "%val{config}/theme.ln"
 source "%val{config}/plugins/lsp.kak"
 source "%val{config}/plugins/git-branch.kak"
 source "%val{config}/plugins/ui.kak"
+source "%val{config}/plugins/parinfer.kak"
 
 add-highlighter global/ number-lines -relative -hlcursor 
 add-highlighter global/ wrap -word -indent -marker "↳ "
@@ -10,8 +11,8 @@ add-highlighter global/ show-matching -previous
 set-option global ui_options terminal_assistant=none
 set-option global indentwidth 2
 set-option global tabstop 4
-set-option global formatcmd 'fmt -w 65'
-set-option global autowrap_column 65
+set-option global formatcmd 'fmt -w 75'
+set-option global autowrap_column 75
 set-option -add global modelinefmt '%sh{ printf " (%s)"  $(printf %s\\n $kak_buflist | wc -w) }'  
 require-module wayland
 set-option global termcmd 'termcmd.sh sh -c'
@@ -19,14 +20,13 @@ set-option global scrolloff 3,0
 
 #--- Modes ---#
 declare-user-mode surround
+declare-user-mode spell
 
 #--- Keybindings ---#
 map global insert <tab> '  '
 map global normal <ret> '<a-o>j'
 
 map global normal = ':format-selections<ret>'
-# map global normal X 'x'
-# map global normal x 'xH'
 map global normal <c-a> ': inc %val{count} +<ret>' -docstring 'Increment Number'
 map global normal <c-x> ': inc %val{count} -<ret>' -docstring 'Decrement Number'
 map global normal <c-m> ':enter-user-mode surround <ret>' -docstring 'Surround Selection'
@@ -36,12 +36,20 @@ map global user W ':wq <ret>' -docstring 'Write & Quit'
 map global user q ':q <ret>' -docstring 'Quit'
 map global user Q ':q! <ret>' -docstring 'Force Quit'
 map global user a '*%s<ret>' -docstring 'Select All'
-map global user c ':e ~/.config/kak/kakrc <ret>' -docstring 'Edit Config'
+map global user C ':e ~/.config/kak/kakrc <ret>' -docstring 'Edit Config'
 map global user y '<a-|> wl-copy <ret>' -docstring 'Copy to Clipboard'
-map global user p '<|> wl-paste <ret>' -docstring 'Paste From Clipboard'
+map global user p '<|> wl-paste <ret>' -docstring 'Paste from Clipboard'
 map global user n ':new <ret>' -docstring 'New Window'
 map global user f ':find ' -docstring 'Find'
 map global user u ':ui <ret>' -docstring 'UI'
+map global user c ':comment-line <ret>' -docstring 'Comment'
+map global user s ':enter-user-mode spell <ret>'
+
+map global spell s ':spell <ret>' -docstring 'Spellcheck Buffer'
+map global spell a ':spell-add; spell<ret>' -docstring 'Add Selection to Dictionary'
+map global spell n ':spell-next <ret>' -docstring 'Next Mistake'
+map global spell p ':spell-prev <ret>' -docstring 'Previous Mistake'
+map global spell r ':spell-replace <ret>' -docstring 'Replace Mistake'
 
 map global surround b '\i[<esc>\a]<esc><a-i>r' -docstring 'Bracket'
 map global surround [ '\i[<esc>\a]<esc><a-i>r' -docstring 'Bracket'
@@ -68,6 +76,7 @@ map global surround > "\i<lt><esc>\a<gt><esc><a-i><lt>" -docstring 'Angle'
 map global surround u "\i_<esc>\a_<esc>" -docstring 'Underline'
 map global surround _ "\i_<esc>\a_<esc>" -docstring 'Underline'
 
+map global surround s "\i*<esc>\a*<esc>" -docstring 'Asterisks'
 map global surround * "\i*<esc>\a*<esc>" -docstring 'Asterisks'
 
 #--- Commands ---#
@@ -83,9 +92,9 @@ define-command -docstring "Increment/Decrement Numbers" -hidden -params 2 inc %{
 }}
 
 #--- Hooks ---#
+
 # Autowrap
 hook global WinSetOption filetype=(asciidoc|markdown) %{
-  set-option window autowrap_column 65
   autowrap-enable
 }
 
@@ -104,23 +113,28 @@ hook global InsertCompletionHide .* %{
 hook global BufCreate .*/lf/.* %{ set-option buffer filetype sh }
 
 # Auto-Pair: Generic
-# hook global BufSetOption filetype=.+ %{
-#   hook buffer InsertChar '\[' %{ execute-keys ']<left>' }
-#   hook buffer InsertChar '\{' %[ execute-keys '}<left>' ]
-#   hook buffer InsertChar '<' %{ execute-keys '<gt><left>' }
-#   hook buffer InsertChar '\(' %{ execute-keys ')<left>' }
-# }
+hook global BufSetOption filetype=.+ %{
+  map buffer insert '[' '[]<left>'
+  map buffer insert '<' '<lt><gt><left>'
+  map buffer insert '(' '()<left>'
+}
+
+hook global BufSetOption filetype=(lisp|scheme) %{
+  unmap buffer insert (
+}
 
 # Auto-Pair: Specific
 hook global BufSetOption filetype=(markdown|asciidoc) %{
-  hook buffer InsertChar "\*" %{ execute-keys "*<left>" }
-  hook buffer InsertChar "_" %{ execute-keys "_<left>" }
-  hook buffer InsertChar "`" %{ execute-keys "`<left>" }
+  map buffer insert * '**<left>'
+  map buffer insert _ '__<left>'
+  map buffer insert ` '``<left>'
 }
 
 # ui
 hook global WinCreate .* %{
-    ui-cursorline-toggle
-    ui-matching-toggle
-    ui-search-toggle
+  ui-cursorline-toggle
+  ui-matching-toggle
+  ui-search-toggle
 }
+
+
