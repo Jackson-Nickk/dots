@@ -1,9 +1,15 @@
 #--- Settings ---#
-source "%val{config}/theme.ln"
-source "%val{config}/plugins/lsp.kak"
-source "%val{config}/plugins/git-branch.kak"
-source "%val{config}/plugins/ui.kak"
-source "%val{config}/plugins/parinfer.kak"
+# Source the theme.ln symlink if it exists, otherwise don't raise an error.
+try %{
+  source "%val{config}/theme.ln"
+}
+
+# Source all files inside ~/.config/kak/plugins folder
+evaluate-commands %sh{
+  for plugin in "$kak_config"/plugins/*.kak; do
+    printf '%s\n' "source $plugin"
+  done
+}
 
 add-highlighter global/ number-lines -relative -hlcursor 
 add-highlighter global/ wrap -word -indent -marker "↳ "
@@ -27,9 +33,9 @@ map global insert <tab> '  '
 map global normal <ret> '<a-o>j'
 
 map global normal = ':format-selections<ret>'
-map global normal <c-a> ': inc %val{count} +<ret>' -docstring 'Increment Number'
-map global normal <c-x> ': inc %val{count} -<ret>' -docstring 'Decrement Number'
 map global normal <c-m> ':enter-user-mode surround <ret>' -docstring 'Surround Selection'
+map global normal p '<!> wl-paste --no-newline <ret>' -docstring 'Paste from Clipboard (after)'
+map global normal P '<a-!> wl-paste --no-newline <ret>' -docstring 'Paste from Clipboard (before)'
 
 map global user w ':w <ret>' -docstring 'Write'
 map global user W ':wq <ret>' -docstring 'Write & Quit'
@@ -37,19 +43,17 @@ map global user q ':q <ret>' -docstring 'Quit'
 map global user Q ':q! <ret>' -docstring 'Force Quit'
 map global user a '*%s<ret>' -docstring 'Select All'
 map global user C ':e ~/.config/kak/kakrc <ret>' -docstring 'Edit Config'
-map global user y '<a-|> wl-copy <ret>' -docstring 'Copy to Clipboard'
-map global user p '<|> wl-paste <ret>' -docstring 'Paste from Clipboard'
 map global user n ':new <ret>' -docstring 'New Window'
 map global user f ':find ' -docstring 'Find'
 map global user u ':ui <ret>' -docstring 'UI'
 map global user c ':comment-line <ret>' -docstring 'Comment'
-map global user s ':enter-user-mode spell <ret>'
+map global user s ':enter-user-mode spell <ret>' -docstring 'Spellcheck'
 
 map global spell s ':spell <ret>' -docstring 'Spellcheck Buffer'
 map global spell a ':spell-add; spell<ret>' -docstring 'Add Selection to Dictionary'
 map global spell n ':spell-next <ret>' -docstring 'Next Mistake'
 map global spell p ':spell-prev <ret>' -docstring 'Previous Mistake'
-map global spell r ':spell-replace <ret>' -docstring 'Replace Mistake'
+map global spell r 'eb:spell-replace <ret>' -docstring 'Replace Mistake'
 
 map global surround b '\i[<esc>\a]<esc><a-i>r' -docstring 'Bracket'
 map global surround [ '\i[<esc>\a]<esc><a-i>r' -docstring 'Bracket'
@@ -83,13 +87,13 @@ map global surround * "\i*<esc>\a*<esc>" -docstring 'Asterisks'
 define-command find -docstring "Find Files" -params 1 %{ edit %arg{1} }
 complete-command find shell-script-candidates %{ find . -type f }
 
-define-command -docstring "Increment/Decrement Numbers" -hidden -params 2 inc %{ try %{
-    evaluate-commands %sh{
-        [ "$1" = 0 ] && count=1 || count="$1"
-        printf '%s%s' 'exec h"_/\d<ret><a-i>na' "$2($count)<esc>|{<space>cat<semicolon>echo<semicolon>}|bc<ret>"
-    }} catch %{
-    execute-keys l
-}}
+
+# define-command -docstring 'Increment' increment %{
+#   evaluate-commands %sh{
+#     for sel in "$((kak_selections+1))"; do
+#       printf '%s' "set-register dquote $sel; execute-keys R;"
+#   }
+# }
 
 #--- Hooks ---#
 
@@ -109,7 +113,7 @@ hook global InsertCompletionHide .* %{
   unmap window insert <s-tab> <c-p>
 }
 
-# Detect lf files as shell scripts
+# Detect LF files as shell scripts
 hook global BufCreate .*/lf/.* %{ set-option buffer filetype sh }
 
 # Auto-Pair: Generic
@@ -137,4 +141,7 @@ hook global WinCreate .* %{
   ui-search-toggle
 }
 
-
+# Sync yank register with system clipboard (wl-clipboard)
+hook global RegisterModified '"' %{
+  echo -to-shell-script wl-copy %reg(dquote)
+}
