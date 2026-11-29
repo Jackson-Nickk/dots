@@ -19,9 +19,18 @@ shopt -s checkjobs
 shopt -s dirspell
 shopt -s execfail
 complete -F _editsh-complete editsh
+complete -F _command doas
 
 
 # HomeBrew
 if [ -d "/home/linuxbrew/" ]; then
     eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
 fi
+
+# Automatically added by the Guix install script.
+if [ -n "$GUIX_ENVIRONMENT" ]; then
+    if [[ $PS1 =~ (.*)"\\$" ]]; then
+        PS1="${BASH_REMATCH[1]} [env]\\\$ "
+    fi
+fi
+

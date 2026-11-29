@@ -19,7 +19,7 @@ set-option global indentwidth 2
 set-option global tabstop 4
 set-option global formatcmd 'fmt -w 75'
 set-option global autowrap_column 75
-set-option -add global modelinefmt '%sh{ printf " (%s)"  $(printf %s\\n $kak_buflist | wc -w) }'  
+set-option -add global modelinefmt '%sh{ printf " (%s)"  $(printf %s\\n $kak_buflist | wc -w) }'
 require-module wayland
 set-option global termcmd 'termcmd.sh sh -c'
 set-option global scrolloff 3,0
@@ -31,12 +31,10 @@ declare-user-mode spell
 #--- Keybindings ---#
 map global insert <tab> '  '
 map global normal <ret> '<a-o>j'
-
 map global normal = ':format-selections<ret>'
 map global normal <c-m> ':enter-user-mode surround <ret>' -docstring 'Surround Selection'
-map global normal p '<!> wl-paste --no-newline <ret>' -docstring 'Paste from Clipboard (after)'
-map global normal P '<a-!> wl-paste --no-newline <ret>' -docstring 'Paste from Clipboard (before)'
 
+map global user p '<!> wl-paste --no-newline <ret>' -docstring 'Paste from Clipboard (after)'
 map global user w ':w <ret>' -docstring 'Write'
 map global user W ':wq <ret>' -docstring 'Write & Quit'
 map global user q ':q <ret>' -docstring 'Quit'
@@ -48,11 +46,13 @@ map global user f ':find ' -docstring 'Find'
 map global user u ':ui <ret>' -docstring 'UI'
 map global user c ':comment-line <ret>' -docstring 'Comment'
 map global user s ':enter-user-mode spell <ret>' -docstring 'Spellcheck'
+map global user x '<a-|> sh <ret>' -docstring 'Execute Selections'
 
 map global spell s ':spell <ret>' -docstring 'Spellcheck Buffer'
 map global spell a ':spell-add; spell<ret>' -docstring 'Add Selection to Dictionary'
 map global spell n ':spell-next <ret>' -docstring 'Next Mistake'
 map global spell p ':spell-prev <ret>' -docstring 'Previous Mistake'
+map global spell c ':spell-clear <ret>' -docstring 'Clear'
 map global spell r 'eb:spell-replace <ret>' -docstring 'Replace Mistake'
 
 map global surround b '\i[<esc>\a]<esc><a-i>r' -docstring 'Bracket'
@@ -136,7 +136,6 @@ hook global BufSetOption filetype=(markdown|asciidoc) %{
 
 # ui
 hook global WinCreate .* %{
-  ui-cursorline-toggle
   ui-matching-toggle
   ui-search-toggle
 }

@@ -83,7 +83,7 @@ cmd edit-in-window ${{
 }}
 
 cmd adoc-read ${{
-  nohup firefox "$f" 1>/dev/null &
+  adoc-read.exec "$f" &
 }}
 
 cmd mkfile ${{

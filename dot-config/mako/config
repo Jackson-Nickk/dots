@@ -1,6 +1,6 @@
 include=~/.config/mako/theme.ln
 font=Sans Serif 16
-border-size=3
+border-size=2
 border-radius=0
 default-timeout=10000
 on-notify=exec mpv ~/.config/mako/hangover-sound.ogg
