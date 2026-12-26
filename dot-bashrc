@@ -13,6 +13,7 @@ source ~/.config/shells/aliases
 source ~/.config/shells/functions
 
 #--- Settings ---#
+set -o vi
 shopt -s autocd
 shopt -s cdspell
 shopt -s checkjobs

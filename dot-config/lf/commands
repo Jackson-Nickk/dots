@@ -63,7 +63,11 @@ cmd bulk-rename ${{
 cmd open ${{
   case $(file --mime-type -Lb $f) in
     text/*) lf -remote "send $id \$$EDITOR \$fx";;
-    *) for f in $fx; do $OPENER $f > /dev/null 2> /dev/null & done;;
+    *)
+      for f in $fx; do
+        nohup xdg-open "$f" > /dev/null 2> /dev/null &
+      done
+    ;;
   esac
 }}
 
@@ -91,5 +95,37 @@ cmd mkfile ${{
   read ans &&
   touch "$ans" &&
   lf -remote "send $id select $ans"
+}}
+
+cmd mount-archive ${{
+
+  if ! command -v archivemount >/dev/null; then
+    lf -remote "send $id echoerr 'archivemount is not available'"
+    exit 1
+  fi
+
+  _mount() {
+    MOUNTPOINT="$(mktemp --directory)"
+    archivemount -o readonly "$1" "$MOUNTPOINT"
+    lf -remote "send $id cd $MOUNTPOINT"
+  }
+
+  case "$f" in
+    *.tar.bz2| \
+    *.tar.gz| \
+    *.tar.xz| \
+    *.tar| \
+    *.tbz2| \
+    *.tgz| \
+    *.bz2| \
+    *.gz| \
+    *.zip) _mount "$f" ;;
+    *) lf -remote "send $id echoerr 'Filetype not supported!'" ;;
+  esac
+
+}}
+
+cmd unmount-archive ${{
+  umount "$f" && rmdir "$f"
 }}
 

@@ -1,6 +1,7 @@
 ### Enable ###
 eval %sh{kak-lsp}
 lsp-enable
+lsp-auto-hover-enable
 
 set-option global modelinefmt "%opt{lsp_modeline} %opt{modelinefmt}"
 
@@ -37,19 +38,30 @@ hook global WinSetOption filetype=(c|cpp) %{
   }
 }
 
-# Use Markdown-Oxide
-remove-hooks global lsp-filetype-markdown
-hook -group lsp-filetype-markdown global BufSetOption filetype=markdown %{
-    set-option buffer lsp_servers %{
-        [markdown-oxide]
-        root_globs = [".obsidian", ".moxide.toml"]
-    }
-}
+# Markdown 
+# remove-hooks global lsp-filetype-markdown
+# hook -group lsp-filetype-markdown global BufSetOption filetype=markdown %{
+#     set-option buffer lsp_servers %{
+#         [harper-ls]
+#         root_globs = [".obsidian", ".moxide.toml"]
+#         args = ["--stdio"]
+#     }
+# }
 
 hook -group lsp-filetype-lisp global BufSetOption filetype=(scheme|lisp|guile) %{
   set-option buffer lsp_servers %{
-    [guile-lsp-server]
+    [sift]
     root_globs = [".git"]
-    command = "guile-lsp-server"
+    args = ["lsp"]
   }
 }
+
+hook -group lsp-filetype-lisp global BufSetOption filetype=(orgmode) %{
+  set-option buffer lsp_servers %{
+    [org-lsp]
+    root_globs = [".git"]
+    args = ["--stdio"]
+  }
+}
+
+

@@ -5,10 +5,12 @@ try %{
 }
 
 # Source all files inside ~/.config/kak/plugins folder
-evaluate-commands %sh{
-  for plugin in "$kak_config"/plugins/*.kak; do
-    printf '%s\n' "source $plugin"
-  done
+try %{
+  evaluate-commands %sh{
+    for plugin in "$kak_config"/rc/*.kak; do
+      printf '%s\n' "source $plugin"
+    done
+  }
 }
 
 add-highlighter global/ number-lines -relative -hlcursor 
@@ -26,15 +28,18 @@ set-option global scrolloff 3,0
 
 #--- Modes ---#
 declare-user-mode surround
-declare-user-mode spell
-
-#--- Keybindings ---#
-map global insert <tab> '  '
-map global normal <ret> '<a-o>j'
-map global normal = ':format-selections<ret>'
 map global normal <c-m> ':enter-user-mode surround <ret>' -docstring 'Surround Selection'
 
-map global user p '<!> wl-paste --no-newline <ret>' -docstring 'Paste from Clipboard (after)'
+declare-user-mode spell
+map global user s ':enter-user-mode spell <ret>' -docstring 'Spellcheck'
+
+#--- Keybindings ---#
+map global normal <ret> '<a-o>j'
+map global normal = ':format-selections<ret>'
+
+map global user y '<a-|>wl-copy <ret>'
+map global user p '!wl-paste --no-newline <ret>' -docstring 'Paste from Clipboard (after)'
+
 map global user w ':w <ret>' -docstring 'Write'
 map global user W ':wq <ret>' -docstring 'Write & Quit'
 map global user q ':q <ret>' -docstring 'Quit'
@@ -45,7 +50,6 @@ map global user n ':new <ret>' -docstring 'New Window'
 map global user f ':find ' -docstring 'Find'
 map global user u ':ui <ret>' -docstring 'UI'
 map global user c ':comment-line <ret>' -docstring 'Comment'
-map global user s ':enter-user-mode spell <ret>' -docstring 'Spellcheck'
 map global user x '<a-|> sh <ret>' -docstring 'Execute Selections'
 
 map global spell s ':spell <ret>' -docstring 'Spellcheck Buffer'
@@ -55,45 +59,37 @@ map global spell p ':spell-prev <ret>' -docstring 'Previous Mistake'
 map global spell c ':spell-clear <ret>' -docstring 'Clear'
 map global spell r 'eb:spell-replace <ret>' -docstring 'Replace Mistake'
 
-map global surround b '\i[<esc>\a]<esc><a-i>r' -docstring 'Bracket'
-map global surround [ '\i[<esc>\a]<esc><a-i>r' -docstring 'Bracket'
-map global surround ] '\i[<esc>\a]<esc><a-i>r' -docstring 'Bracket'
+map global surround b '\i[<esc>\a]<esc>h<a-i>r' -docstring 'Bracket'
+map global surround [ '\i[<esc>\a]<esc>h<a-i>r' -docstring 'Bracket'
+map global surround ] '\i[<esc>\a]<esc>h<a-i>r' -docstring 'Bracket'
 
-map global surround c '\i{<esc>\a}<esc><a-i>B' -docstring 'Curly Brace'
-map global surround { '\i{<esc>\a}<esc><a-i>B' -docstring 'Curly Brace'
-map global surround } '\i{<esc>\a}<esc><a-i>B' -docstring 'Curly Brace'
+map global surround c '\i{<esc>\a}<esc>h<a-i>B' -docstring 'Curly Brace'
+map global surround { '\i{<esc>\a}<esc>h<a-i>B' -docstring 'Curly Brace'
+map global surround } '\i{<esc>\a}<esc>h<a-i>B' -docstring 'Curly Brace'
 
-map global surround p '\i(<esc>\a)<esc><a-i>b' -docstring 'Parenthesis'
-map global surround ( '\i(<esc>\a)<esc><a-i>b' -docstring 'Parenthesis'
-map global surround ) '\i(<esc>\a)<esc><a-i>b' -docstring 'Parenthesis'
+map global surround p '\i(<esc>\a)<esc>h<a-i>b' -docstring 'Parenthesis'
+map global surround ( '\i(<esc>\a)<esc>h<a-i>b' -docstring 'Parenthesis'
+map global surround ) '\i(<esc>\a)<esc>h<a-i>b' -docstring 'Parenthesis'
 
-map global surround q "\i'<esc>\a'<esc><a-i>q" -docstring 'Quote'
-map global surround "'" "\i'<esc>\a'<esc><a-i>q" -docstring 'Quote'
+map global surround q "\i'<esc>\a'<esc>h<a-i>q" -docstring 'Quote'
+map global surround "'" "\i'<esc>\a'<esc>h<a-i>q" -docstring 'Quote'
 
-map global surround Q '\i"<esc>\a"<esc><a-i>Q' -docstring 'Double Quote'
-map global surround '"' '\i"<esc>\a"<esc><a-i>Q' -docstring 'Double Quote'
+map global surround Q '\i"<esc>\a"<esc>h<a-i>Q' -docstring 'Double Quote'
+map global surround '"' '\i"<esc>\a"<esc>h<a-i>Q' -docstring 'Double Quote'
 
-map global surround a "\i<lt><esc>\a<gt><esc><a-i><lt>" -docstring 'Angle'
-map global surround < "\i<lt><esc>\a<gt><esc><a-i><lt>" -docstring 'Angle'
-map global surround > "\i<lt><esc>\a<gt><esc><a-i><lt>" -docstring 'Angle'
+map global surround a "\i<lt><esc>\a<gt><esc>h<a-i><lt>" -docstring 'Angle'
+map global surround < "\i<lt><esc>\a<gt><esc>h<a-i><lt>" -docstring 'Angle'
+map global surround > "\i<lt><esc>\a<gt><esc>h<a-i><lt>" -docstring 'Angle'
 
-map global surround u "\i_<esc>\a_<esc>" -docstring 'Underline'
-map global surround _ "\i_<esc>\a_<esc>" -docstring 'Underline'
+map global surround u "\i_<esc>\a_<esc>h<a-i>_" -docstring 'Underline'
+map global surround _ "\i_<esc>\a_<esc>h<a-i>_" -docstring 'Underline'
 
-map global surround s "\i*<esc>\a*<esc>" -docstring 'Asterisks'
-map global surround * "\i*<esc>\a*<esc>" -docstring 'Asterisks'
+map global surround s "\i*<esc>\a*<esc>h<a-i>*" -docstring 'Asterisks'
+map global surround * "\i*<esc>\a*<esc>h<a-i>*" -docstring 'Asterisks'
 
 #--- Commands ---#
 define-command find -docstring "Find Files" -params 1 %{ edit %arg{1} }
 complete-command find shell-script-candidates %{ find . -type f }
-
-
-# define-command -docstring 'Increment' increment %{
-#   evaluate-commands %sh{
-#     for sel in "$((kak_selections+1))"; do
-#       printf '%s' "set-register dquote $sel; execute-keys R;"
-#   }
-# }
 
 #--- Hooks ---#
 
@@ -134,13 +130,18 @@ hook global BufSetOption filetype=(markdown|asciidoc) %{
   map buffer insert ` '``<left>'
 }
 
+hook global BufSetOption filetype=(lisp|scheme|guile|clojure) %{
+  map buffer insert '(' '()<left>'
+}
+
 # ui
 hook global WinCreate .* %{
   ui-matching-toggle
   ui-search-toggle
 }
 
-# Sync yank register with system clipboard (wl-clipboard)
-hook global RegisterModified '"' %{
-  echo -to-shell-script wl-copy %reg(dquote)
+# except for Makefile
+hook global WinSetOption filetype=(?!makefile).* %{
+  map buffer insert <tab> '<a-;><a-gt>'
+  map buffer insert <s-tab> '<a-;><a-lt>'
 }

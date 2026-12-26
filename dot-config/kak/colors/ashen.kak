@@ -26,7 +26,6 @@ declare-option str brown "rgb:89492a"
 declare-option str brown_dark "rgb:322119"
 declare-option str brown_darker "rgb:22150F"
 declare-option str blue "rgb:4A8B8B"
-#declare-option str background "default"
 declare-option str background "rgb:121212"
 declare-option str g_1 "rgb:e5e5e5"
 declare-option str g_2 "rgb:d5d5d5"
@@ -70,7 +69,7 @@ set-face global list      "%opt{orange_glow}"
 # Off by default; ashen_dynamic_cursor option must be set to true.
  
 try %{
-    declare-option bool ashen_dynamic_cursor false
+    declare-option bool ashen_dynamic_cursor true
     declare-option bool ashen_eol_cursor false
 }
 # Helix-like insert/normal mode cursor

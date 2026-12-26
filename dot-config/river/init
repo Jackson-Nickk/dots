@@ -5,9 +5,9 @@ FONT_SIZE="$(cat "${XDG_CONFIG_HOME}/monospace-font-size")"
 
 #--- Settings ---#
 # Borders
-  riverctl border-color-focused 0x00ffff
+  riverctl border-color-focused 0xB14242
   riverctl border-color-unfocused 0x586e75
-  riverctl border-color-urgent 0xff0000
+  riverctl border-color-urgent 0x4A8B8B
   riverctl border-width 2
 # Set keyboard repeat rate
   riverctl set-repeat 80 200
@@ -38,7 +38,7 @@ FONT_SIZE="$(cat "${XDG_CONFIG_HOME}/monospace-font-size")"
 
 #--- Bindings ---#
 # Start terminal
-  riverctl map normal $MOD T spawn termcmd.sh
+  riverctl map normal $MOD T spawn footclient
 # Close the focused view
   riverctl map normal $MOD Q close
 # Exit river
@@ -137,14 +137,14 @@ done
   done
 
 # Spawn LF file manager in Foot
-  riverctl map normal $MOD E spawn "termcmd.sh --app-id LF lf"
-  riverctl map normal $MOD+Control E spawn "termcmd.sh --override colors-dark.alpha=1 --app-id 'floating lf' lf"
+  riverctl map normal $MOD E spawn "footclient --app-id LF lf"
+  riverctl map normal $MOD+Control E spawn "footclient --override colors-dark.alpha=1 --app-id 'floating lf' lf"
 # Spawn default browser
   riverctl map normal $MOD B spawn "$BROWSER"
 # Power menu
   riverctl map normal $MOD+Control P spawn "power-menu.sh"
 # Menu
-  riverctl map normal $MOD space spawn "fuzzel"
+  riverctl map normal Alt space spawn "fuzzel"
 # Clipboard
   riverctl map normal $MOD C spawn "clipboard.sh"
 # Screenshot
@@ -152,9 +152,9 @@ done
 # Run Menu
   riverctl map normal $MOD X spawn "run.sh"
 # Notes
-  riverctl map normal $MOD N spawn "termcmd.sh --app-id NOTES lf $HOME/docs/notes"
+  riverctl map normal $MOD N spawn "footclient --app-id NOTES lf $HOME/docs/notes"
 # Btop
-  riverctl map normal $MOD esc spawn "termcmd.sh btop"
+  riverctl map normal $MOD esc spawn "footclient btop"
 # Pause Media
   riverctl map normal $MOD+Control space spawn "playerctl play-pause"
 # Next Media
@@ -170,15 +170,17 @@ done
 # PipeWire Volume Down
   riverctl map normal $MOD minus spawn "voldown.exec"
 # Kew Music Player
-  riverctl map normal $MOD M spawn "termcmd.sh kew"
+  riverctl map normal $MOD M spawn "footclient kew"
 # Htop
-  riverctl map normal $MOD escape spawn "termcmd.sh htop"
+  riverctl map normal $MOD escape spawn "footclient htop"
 
 
 #--- Autostart ---#
   riverctl spawn "mako"
-  riverctl spawn "slstatus -s | creek -fn monospace:size=16 -nf 0xe0ffff -nb 0x000000 -ff 0x00ff66 -fb 0x000000"
+  riverctl spawn "slstatus -s | dam"
   riverctl spawn "wl-paste --watch cliphist store -max-items 10"
   riverctl spawn "swaybg --image ~/pics/wallpaper.ln"
+  riverctl spawn "foot --server --font Monospace:size=${FONT_SIZE}"
+
 # Setup resolution and refresh rate
   riverctl spawn kanshi

@@ -10,6 +10,7 @@ export KAKOUNE_CONFIG_DIR="$XDG_CONFIG_HOME/kak"
 export W3M_DIR="$XDG_CONFIG_HOME/w3m"
 export XDG_DATA_DIRS="$HOME/.local/share:$XDG_DATA_DIRS"
 export LESSHISTFILE="-"
+export HISTFILE="$HOME/.cache/bash-history"
 
 export PATH="$HOME/.local/bin:$PATH"
 export PATH="/home/jack/go/bin:$PATH"

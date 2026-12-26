@@ -13,4 +13,5 @@ map W set-wall
 map P pastefile
 map E edit-in-window
 map I adoc-read
-map <a-m> mkfile
+map <c-m> mount-archive
+map <a-m> unmount-archive
